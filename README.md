@@ -37,3 +37,7 @@ zero is the global fault and entries 1 through 112 belong to context banks 0
 through 111. The firmware stream handoff and Qualcomm ACTLR match tables come
 from the same live FDT. The FastRPC message bank number identifies a DSP address
 space and is independent of the hardware context bank chosen by the IOMMU driver.
+
+The QUP1 wrapper at 0xac0000 has one coherent apps-SMMU stream, 0xa3. Its
+SE0, SE3, SE4, SE5 and SE7 register windows and GIC interrupts are described
+in the SoC tree. The board selects the protocol and DMA provider for each engine.

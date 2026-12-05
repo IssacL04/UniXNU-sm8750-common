@@ -72,6 +72,43 @@
             reg = <0 0x16000000 0 0x10000>, <0 0x16080000 0 0x200000>;
             redistributor-stride = <0 0x40000>;
         };
+        qup1: serial-wrapper@ac0000 {
+            compatible = "qcom,geni-se-qup";
+            reg = <0 0xac0000 0 0x2000>;
+            #address-cells = <2>;
+            #size-cells = <2>;
+            ranges;
+            interrupt-parent = <&gic>;
+            iommus = <&smmu 0xa3 0>;
+            dma-coherent;
+            status = "disabled";
+
+            qup1_se0: serial-engine@a80000 {
+                reg = <0 0xa80000 0 0x4000>;
+                interrupts = <0 353 4>;
+                status = "disabled";
+            };
+            qup1_se3: serial-engine@a8c000 {
+                reg = <0 0xa8c000 0 0x4000>;
+                interrupts = <0 356 4>;
+                status = "disabled";
+            };
+            qup1_se4: serial-engine@a90000 {
+                reg = <0 0xa90000 0 0x4000>;
+                interrupts = <0 357 4>;
+                status = "disabled";
+            };
+            qup1_se5: serial-engine@a94000 {
+                reg = <0 0xa94000 0 0x4000>;
+                interrupts = <0 358 4>;
+                status = "disabled";
+            };
+            qup1_se7: serial-engine@a9c000 {
+                reg = <0 0xa9c000 0 0x4000>;
+                interrupts = <0 579 4>;
+                status = "disabled";
+            };
+        };
         ipcc: mailbox@406000 {
             compatible = "qcom,ipcc";
             reg = <0 0x406000 0 0x1000>;
