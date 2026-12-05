@@ -31,3 +31,9 @@ Run 76 was later temporarily booted with user authorization. Device feedback rea
 The current OnePlus 13T GPU candidate selects the board's 525 MHz OPP with its matched HFI voltage/dependency and bandwidth votes. Software tests cover all six captured speed-bin policies; achieved clock rate and thermal stability need device testing.
 
 The 2026-11-04 candidate imports the peripheral resources and checked MMIO helpers from [Shad0w23333/UniXNU-OnePlus13T at 3c514bc](https://github.com/Shad0w23333/UniXNU-OnePlus13T/tree/3c514bc). Battery, audio, Bluetooth and camera resources are available to their board-selected drivers. Runtime operation on this integration remains unverified.
+
+The apps SMMU node carries the PKX110 GIC fault list in hardware order. Entry
+zero is the global fault and entries 1 through 112 belong to context banks 0
+through 111. The firmware stream handoff and Qualcomm ACTLR match tables come
+from the same live FDT. The FastRPC message bank number identifies a DSP address
+space and is independent of the hardware context bank chosen by the IOMMU driver.
