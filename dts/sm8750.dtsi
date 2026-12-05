@@ -86,7 +86,23 @@
         smmu: iommu@15000000 {
             compatible = "qcom,sm8750-smmu-500";
             reg = <0 0x15000000 0 0x100000>;
-            #iommu-cells = <1>;
+            #iommu-cells = <2>;
+            status = "disabled";
+        };
+        usb_hsphy: phy@88e3000 {
+            compatible = "qcom,usb-m31-eusb2-phy";
+            reg = <0 0x088e3000 0 0x29c>;
+            reg-names = "eusb2_phy_base";
+            #phy-cells = <0>;
+            status = "disabled";
+        };
+        usb_dwc3: usb@a600000 {
+            compatible = "snps,dwc3";
+            reg = <0 0x0a600000 0 0xd93c>;
+            interrupt-parent = <&gic>;
+            interrupts = <0 133 4>;
+            iommus = <&smmu 0x40 0>;
+            dma-coherent;
             status = "disabled";
         };
         gpu: gpu@3d00000 {
