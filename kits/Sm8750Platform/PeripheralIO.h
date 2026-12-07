@@ -33,17 +33,44 @@ static inline int spmi_find(const struct peripheral_io *core,const struct periph
     }
     return found;
 }
+// SPMI PMIC arbiter v7 EE 0 observer (0xc440000) shares one hardware response engine across APIDs;
+// serialize every CMD -> STATUS -> RDATA0 transaction across all drivers with one weak atomic word.
+#ifndef SM8750_SPMI_OBS_OWNER_DEFINED
+#define SM8750_SPMI_OBS_OWNER_DEFINED 1
+#ifdef __cplusplus
+extern "C" {
+#endif
+__attribute__((weak)) volatile uint32_t sm8750_spmi_obs_owner;
+#ifdef __cplusplus
+}
+#endif
+#endif
+
 static inline int spmi_read8(const struct peripheral_io *obs,unsigned ee,int apid,uint8_t offset,uint8_t *value) {
     if (ee>7 || apid<0 || apid>=1024 || !value) return -22;
+    const uint32_t tag=0x50455249u;
+    int locked=0;
+    for (unsigned step=0;step<5000u;++step) {
+        uint32_t expected=0;
+        if (__atomic_compare_exchange_n(&sm8750_spmi_obs_owner,&expected,tag,0,__ATOMIC_ACQUIRE,__ATOMIC_RELAXED)) {
+            locked=1;
+            break;
+        }
+        if (obs->delay) obs->delay(obs->context,10);
+    }
+    if (!locked) return -110;
     uint32_t ch=ee*0x8000+(unsigned)apid*0x20;
+    int rc=-110;
     peripheral_write(obs,ch,(1u<<27)|((uint32_t)offset<<4));
     for (unsigned n=0;n<1000;++n) {
         uint32_t status=peripheral_read(obs,ch+8);
-        if (status&0xe) return -5;
-        if (status&1) {*value=(uint8_t)peripheral_read(obs,ch+0x18);return 0;}
+        if (status&0xe) {rc=-5;break;}
+        if (status&1) {*value=(uint8_t)peripheral_read(obs,ch+0x18);rc=0;break;}
         obs->delay(obs->context,1);
     }
-    return -110;
+    uint32_t expected=tag;
+    __atomic_compare_exchange_n(&sm8750_spmi_obs_owner,&expected,0u,0,__ATOMIC_RELEASE,__ATOMIC_RELAXED);
+    return rc;
 }
 
 // The apps GCC branch vote register 0x52008 is one word shared by every driver whose clocks it gates: the touch (QUP1 S4,
